@@ -3,61 +3,63 @@ const app = express();
 
 app.use(express.json());
 
-// Données en mémoire
-let products = [
-  { id: 1, name: "Chaise", price: 25.5 },
-  { id: 2, name: "Table", price: 150 }
+// Données en mémoire (exemple de tâches)
+let tasks = [
+  { id: 1, title: "Faire les courses", done: false },
+  { id: 2, title: "Faire le ménage", done: true }
 ];
 
 // Route racine
 app.get('/', (req, res) => {
-  res.send('Bienvenue sur l\'API de gestion des produits');
+  res.send('Bienvenue sur l\'API Tasks');
 });
 
-// GET /products - Liste tous les produits
-app.get('/products', (req, res) => {
-  res.json(products);
+// GET /tasks - liste toutes les tâches
+app.get('/tasks', (req, res) => {
+  res.json(tasks);
 });
 
-// GET /products/:id - Récupère un produit par id
-app.get('/products/:id', (req, res) => {
-  const product = products.find(p => p.id === parseInt(req.params.id));
-  if (!product) return res.status(404).json({ message: 'Produit non trouvé' });
-  res.json(product);
+// GET /tasks/:id - récupère une tâche par id
+app.get('/tasks/:id', (req, res) => {
+  const task = tasks.find(t => t.id === parseInt(req.params.id));
+  if (!task) return res.status(404).json({ message: 'Tâche non trouvée' });
+  res.json(task);
 });
 
-// POST /products - Crée un nouveau produit
-app.post('/products', (req, res) => {
-  const newProduct = {
-    id: products.length + 1,
-    name: req.body.name,
-    price: req.body.price
+// POST /tasks - crée une nouvelle tâche
+app.post('/tasks', (req, res) => {
+  const newTask = {
+    id: tasks.length + 1,
+    title: req.body.title,
+    done: req.body.done || false
   };
-  products.push(newProduct);
-  res.status(201).json(newProduct);
+  tasks.push(newTask);
+  res.status(201).json(newTask);
 });
 
-// PUT /products/:id - Modifie un produit
-app.put('/products/:id', (req, res) => {
-  const product = products.find(p => p.id === parseInt(req.params.id));
-  if (!product) return res.status(404).json({ message: 'Produit non trouvé' });
+// PUT /tasks/:id - modifie une tâche
+app.put('/tasks/:id', (req, res) => {
+  const task = tasks.find(t => t.id === parseInt(req.params.id));
+  if (!task) return res.status(404).json({ message: 'Tâche non trouvée' });
 
-  product.name = req.body.name || product.name;
-  product.price = req.body.price || product.price;
+  task.title = req.body.title || task.title;
+  if (typeof req.body.done === 'boolean') {
+    task.done = req.body.done;
+  }
 
-  res.json(product);
+  res.json(task);
 });
 
-// DELETE /products/:id - Supprime un produit
-app.delete('/products/:id', (req, res) => {
-  const index = products.findIndex(p => p.id === parseInt(req.params.id));
-  if (index === -1) return res.status(404).json({ message: 'Produit non trouvé' });
+// DELETE /tasks/:id - supprime une tâche
+app.delete('/tasks/:id', (req, res) => {
+  const index = tasks.findIndex(t => t.id === parseInt(req.params.id));
+  if (index === -1) return res.status(404).json({ message: 'Tâche non trouvée' });
 
-  products.splice(index, 1);
+  tasks.splice(index, 1);
   res.status(204).send();
 });
 
-const PORT = 3000;
+const PORT = 4000;
 app.listen(PORT, () => {
   console.log(`Serveur démarré sur http://localhost:${PORT}`);
 });
